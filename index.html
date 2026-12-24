@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="In This Town — a short cinematic 3D story. Episode 01: The Balloon Rule.">
+<title>In This Town — The Balloon Rule</title>
+<style>
+:root{color-scheme:dark;--gold:#ffd36a;--glass:rgba(12,22,39,.72);--line:rgba(255,255,255,.18)}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101827;color:#fff;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,select{font:inherit}
+#world{position:fixed;inset:0}
+#world canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+#vignette{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,13,28,.46),transparent 24%,transparent 56%,rgba(5,13,28,.82))}
+#header{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
+.tag{padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:var(--glass);backdrop-filter:blur(12px);font-size:10px;letter-spacing:.16em;font-weight:900}
+#episode{letter-spacing:.08em;color:#e8f1ff}
+#story{position:fixed;left:6%;right:6%;bottom:calc(112px + env(safe-area-inset-bottom));text-align:center;text-shadow:0 3px 18px rgba(0,0,0,.75);pointer-events:none}
+#eyebrow{font-size:10px;letter-spacing:.25em;font-weight:900;color:#bdeaff;text-transform:uppercase}
+#caption{max-width:850px;margin:10px auto 7px;font-size:clamp(25px,6.8vw,48px);font-weight:950;line-height:1.04;letter-spacing:-.035em}
+#subcaption{max-width:620px;margin:0 auto;color:#e3edf8;font-size:clamp(12px,3.2vw,16px);line-height:1.45}
+#controls{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap}
+button,.voice-select{color:#fff;background:rgba(12,22,39,.86);border:1px solid var(--line);border-radius:13px;padding:11px 13px;font-size:12px;font-weight:800;backdrop-filter:blur(12px);cursor:pointer}
+button:active{transform:scale(.97)}
+button.primary{background:var(--gold);border-color:var(--gold);color:#172236}
+button:focus-visible,select:focus-visible{outline:2px solid white;outline-offset:3px}
+#progress-wrap{position:fixed;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.2)}
+#progress{height:100%;width:0;background:var(--gold);box-shadow:0 0 14px rgba(255,211,106,.8)}
+#sound-status{position:fixed;top:calc(env(safe-area-inset-top) + 58px);left:50%;transform:translateX(-50%);font-size:10px;color:#e6f0ff;background:rgba(9,17,31,.55);border:1px solid rgba(255,255,255,.12);padding:6px 10px;border-radius:99px;white-space:nowrap}
+#voice-panel{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 95px);display:none;gap:7px;align-items:center;background:var(--glass);border:1px solid var(--line);padding:8px;border-radius:12px;backdrop-filter:blur(12px)}
+#voice-panel.open{display:flex}
+#voiceSelect{max-width:170px;background:#17243a;color:white;border:1px solid var(--line);border-radius:8px;padding:7px;font-size:11px}
+body.clean #header,body.clean #controls,body.clean #sound-status{opacity:0;pointer-events:none}
+@media(min-width:700px){#story{bottom:125px}#controls{bottom:22px}button{font-size:13px;padding:12px 17px}}
+</style>
+</head>
+<body>
+<div id="world"></div><div id="vignette"></div>
+<header id="header"><div class="tag">IN THIS TOWN</div><div class="tag" id="episode">EPISODE 01 · THE BALLOON RULE</div></header>
+<div id="sound-status" aria-live="polite">English narration ready · Tap Play</div>
+<section id="story" aria-live="polite">
+  <div id="eyebrow">A town with one strange rule</div>
+  <div id="caption">In this town, every lie creates a balloon.</div>
+  <div id="subcaption">Nobody knows why. Nobody dares to test it.</div>
+</section>
+<div id="voice-panel"><label for="voiceSelect">Voice</label><select id="voiceSelect"></select></div>
+<nav id="controls" aria-label="Story controls">
+  <button class="primary" id="playBtn">▶ Play story</button>
+  <button id="restartBtn">↻ Restart</button>
+  <button id="voiceBtn">🔊 Voice on</button>
+  <button id="voiceSettingsBtn">⚙ Voice</button>
+  <button id="cleanBtn">◉ Clean view</button>
+</nav>
+<div id="progress-wrap"><div id="progress"></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const $=s=>document.querySelector(s);
+const ui={chapter:$('#eyebrow'),caption:$('#caption'),sub:$('#subcaption'),play:$('#playBtn'),restart:$('#restartBtn'),voice:$('#voiceBtn'),voiceSettings:$('#voiceSettingsBtn'),voicePanel:$('#voice-panel'),voiceSelect:$('#voiceSelect'),status:$('#sound-status'),progress:$('#progress')};
+
+const chapters=[
+ {at:0,title:'A town with one strange rule',line:'In this town, every lie creates a balloon.',sub:'Nobody knows why. Nobody dares to test it.'},
+ {at:6,title:'One little lie',line:'“I am not scared,” Max whispered.',sub:'But his hands were shaking.'},
+ {at:12,title:'The first balloon',line:'A red balloon floated above his head.',sub:'The street fell silent. Everyone had seen it.'},
+ {at:19,title:'The sky fills up',line:'Then the whole town began to rise with secrets.',sub:'A blue one. A yellow one. Hundreds more.'},
+ {at:27,title:'The child with no balloon',line:'At the end of the street, one child stood alone.',sub:'No balloon followed them. Not even one.'},
+ {at:34,title:'The biggest lie',line:'“I have never told a lie,” the child said.',sub:'Max looked up. Something enormous moved in the clouds.'},
+ {at:41,title:'To be continued',line:'“That was my biggest lie.”',sub:'And every balloon in town turned black.'}
+];
+const DURATION=48;
+let elapsed=0,playing=false,startedAt=0,lastChapter=-1,voiceOn=true,voices=[],chosenVoice=null;
+let audioUnlocked=false;
+
+function setStatus(t){ui.status.textContent=t}
+function loadVoices(){
+ if(!('speechSynthesis' in window)){setStatus('Narration unavailable in this browser');ui.voice.disabled=true;return}
+ voices=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('en'));
+ ui.voiceSelect.innerHTML='';
+ if(!voices.length){const o=document.createElement('option');o.textContent='Default English voice';o.value='';ui.voiceSelect.append(o);return}
+ voices.forEach((v,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=v.name+' · '+v.lang;ui.voiceSelect.append(o)});
+ const preferred=voices.findIndex(v=>/en-US/i.test(v.lang)&&/natural|google|samantha|aria/i.test(v.name));
+ ui.voiceSelect.value=String(preferred>=0?preferred:0);chosenVoice=voices[Number(ui.voiceSelect.value)]||null;
+}
+if('speechSynthesis'in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+ui.voiceSelect.addEventListener('change',()=>{chosenVoice=voices[Number(ui.voiceSelect.value)]||null});
+
+function speak(text){
+ if(!voiceOn||!('speechSynthesis'in window))return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang=chosenVoice?.lang||'en-US';u.rate=.94;u.pitch=1.02;u.volume=1;
+ if(chosenVoice)u.voice=chosenVoice;
+ u.onstart=()=>setStatus('🔊 English narration playing');
+ u.onend=()=>{if(!playing)setStatus('Narration ready')};
+ u.onerror=()=>setStatus('Voice unavailable · Try another voice');
+ speechSynthesis.speak(u);
+}
+function showChapter(i,read=true){
+ const c=chapters[i];ui.chapter.textContent=c.title;ui.caption.textContent=c.line;ui.sub.textContent=c.sub;
+ if(read&&i!==lastChapter)speak(c.line+' '+c.sub);
+ lastChapter=i;
+}
+function chapterAt(t){let n=0;for(let i=0;i<chapters.length;i++)if(t>=chapters[i].at)n=i;return n}
+function pause(){playing=false;ui.play.textContent='▶ Resume';if('speechSynthesis'in window)speechSynthesis.pause();setStatus('Paused')}
+function play(){if(!audioUnlocked){audioUnlocked=true}if(elapsed>=DURATION){elapsed=0;lastChapter=-1}playing=true;startedAt=performance.now()-elapsed*1000;ui.play.textContent='Ⅱ Pause';if('speechSynthesis'in window)speechSynthesis.resume();if(lastChapter<0||chapterAt(elapsed)!==lastChapter)showChapter(chapterAt(elapsed));else if(voiceOn&&'speechSynthesis'in window&&speechSynthesis.paused)speechSynthesis.resume();setStatus('Story playing')}
+ui.play.addEventListener('click',()=>playing?pause():play());
+ui.restart.addEventListener('click',()=>{if('speechSynthesis'in window)speechSynthesis.cancel();elapsed=0;lastChapter=-1;showChapter(0,false);play()});
+ui.voice.addEventListener('click',()=>{voiceOn=!voiceOn;ui.voice.textContent=voiceOn?'🔊 Voice on':'🔇 Voice off';if(!voiceOn&&'speechSynthesis'in window)speechSynthesis.cancel();else if(playing)speak(ui.caption.textContent+' '+ui.sub.textContent)});
+ui.voiceSettings.addEventListener('click',()=>ui.voicePanel.classList.toggle('open'));
+$('#cleanBtn').addEventListener('click',()=>document.body.classList.toggle('clean'));
+
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc8e5);scene.fog=new THREE.Fog(0x9bc8e5,24,72);
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,120);camera.position.set(0,6,17);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('#world').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe9f6ff,0x61734f,2.0));
+const sun=new THREE.DirectionalLight(0xffe6bd,2.4);sun.position.set(-8,14,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.82});
+function box(w,h,d,c,x,y,z,group=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m}
+box(110,.5,110,0x76a96f,0,-.3,0);box(5,.08,80,0x58616b,0,.01,0);
+for(let i=0;i<11;i++){
+ const z=-28+i*5.8,h=3.8+(i%4)*.65;
+ box(4.2,h,4,[0xf0c18e,0xd9e1e8,0xb8c9a9,0xe0b6c4][i%4],-7,h/2,z);
+ box(4.35,.28,4.3,[0x9b6258,0x687c9b,0x9c7551][i%3],-7,h+.12,z);
+ box(4.2,h+1.1,4,[0xa7bfdc,0xe6cb82,0xcaa7c5,0xc5d6b8][i%4],7,(h+1.1)/2,z);
+ box(4.35,.28,4.3,0x667b8c,7,h+1.15,z);
+ for(let wy=1.3;wy<h-.2;wy+=1.35){box(.65,.72,.08,0x344c68,-7,wy,z+2.04);box(.65,.72,.08,0x344c68,7,wy,z+2.04)}
+}
+function tree(x,z){box(.38,1.8,.38,0x76513a,x,.9,z);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.25,1),mat(0x4d8954));crown.position.set(x,2.5,z);crown.castShadow=true;scene.add(crown)}
+for(let z=-24;z<32;z+=7){tree(-11,z);tree(11,z+2)}
+function makePerson(x,z,shirt,hair){
+ const g=new THREE.Group();
+ const torso=box(.9,1.05,.48,shirt,0,1.55,0,g);box(.76,.78,.72,0xf0bd91,0,2.52,0,g);box(.82,.2,.76,hair,0,2.95,0,g);
+ for(const sx of [-.24,.24])box(.32,.86,.34,0x273348,sx,.62,0,g);
+ for(const sx of [-.58,.58])box(.28,.84,.3,0xf0bd91,sx,1.58,0,g);
+ g.position.set(x,0,z);scene.add(g);return g;
+}
+const max=makePerson(-1.4,2,0x438bc5,0x30251f);
+const friend=makePerson(1.5,-1,0xd95b55,0x4a3025);
+const child=makePerson(.2,-7,0xf3c84d,0x292929);
+function makeBalloon(color,x,y,z,size=1){
+ const g=new THREE.Group();const orb=new THREE.Mesh(new THREE.SphereGeometry(.48,24,18),mat(color));orb.scale.set(.86,1.16,.86);g.add(orb);
+ const knot=new THREE.Mesh(new THREE.ConeGeometry(.09,.16,8),mat(color));knot.rotation.x=Math.PI;knot.position.y=-.56;g.add(knot);
+ const string=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,1.05,6),new THREE.MeshStandardMaterial({color:0xffffff}));string.position.y=-1.1;g.add(string);
+ g.position.set(x,y,z);g.scale.setScalar(size);scene.add(g);return g;
+}
+const balloons=[makeBalloon(0xf05a72,-1.4,4.5,2,1)];
+for(let i=0;i<12;i++)balloons.push(makeBalloon([0x62b9e8,0xf2c84b,0x9c83d9,0xf08d65][i%4],-7+i*1.25,3.7+(i%3)*.7,-3-(i%4),.72+(i%3)*.08));
+const darkCloud=new THREE.Group();for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(1.7,16,12),mat(0x293044));m.scale.set(1.35,.7,1);m.position.set((i-2)*2.1,0,0);darkCloud.add(m)}darkCloud.position.set(0,12,-13);darkCloud.visible=false;scene.add(darkCloud);
+const clock=new THREE.Clock();
+function animate(){
+ requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);const t=playing?(performance.now()-startedAt)/1000:elapsed;
+ if(playing){
+  elapsed=Math.min(DURATION,t);const ci=chapterAt(elapsed);if(ci!==lastChapter)showChapter(ci);
+  ui.progress.style.width=(elapsed/DURATION*100)+'%';
+  if(elapsed>=DURATION){pause();setStatus('Episode complete · Replay anytime')}
+ }
+ const now=performance.now()*.001;
+ balloons.forEach((b,i)=>{b.visible=i===0?elapsed>=12:elapsed>=19;b.position.y+=(Math.sin(now*1.7+i)*.035);b.rotation.z=Math.sin(now+i)*.045});
+ child.position.y=elapsed>=27?Math.sin(now*2)*.035:0;
+ darkCloud.visible=elapsed>=34;darkCloud.position.y=12+Math.sin(now)*.12;
+ const targetZ=elapsed<12?17:elapsed<27?15:13;camera.position.z+=(targetZ-camera.position.z)*Math.min(1,dt*.65);
+ camera.position.x+=(elapsed>=27?.4:0-camera.position.x)*Math.min(1,dt*.3);
+ camera.lookAt(0,2.3,0);
+ if(elapsed>=41){const k=Math.min(.72,(elapsed-41)/7*.72);scene.background.setRGB(.61*(1-k),.79*(1-k),.9*(1-k));scene.fog.color.copy(scene.background);sun.intensity=2.4-k*1.4}
+ else{scene.background.set(0x9bc8e5);scene.fog.color.set(0x9bc8e5);sun.intensity=2.4}
+ renderer.render(scene,camera);
+}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+showChapter(0,false);animate();
+</script>
+</body>
+</html>
