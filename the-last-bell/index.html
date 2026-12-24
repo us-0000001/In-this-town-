@@ -16,7 +16,7 @@ box(scene,0,-.3,0,200,.5,200,M.grass);
 road(0,0,200,13);road(-48,0,13,200);road(48,0,13,200);road(0,-48,200,12);road(0,48,200,12);
 function house(x,z,w=9,d=8,col=0xe4d4bd){let g=grp(x,z),wall=mat(col),roof=mat(0x4d5968);box(g,0,2.1,0,w,4.2,d,wall);box(g,0,4.25,0,w+.3,.2,d+.3,M.trim);box(g,0,4.6,0,w+.8,.35,d+.8,roof);for(let sx of [-1,1]){box(g,sx*w*.29,2.55,d/2+.06,1.8,1.4,.13,M.glass);box(g,sx*w*.29,2.55,d/2+.14,.09,1.55,.08,M.trim);box(g,sx*w*.29,2.55,d/2+.14,1.95,.09,.08,M.trim)}box(g,0,1.2,d/2+.09,1.35,2.4,.2,M.wood);box(g,.42,1.2,d/2+.21,.08,.08,.06,mat(0xf2d477));box(g,0,4.95,0,w+.3,.18,d+.3,roof);box(g,0,.12,d/2+1.2,w*.9,.2,2,M.side);return g}
 for(let z of [-30,-16,16,30])for(let x of [-72,-57,-28,-14,14,28,57,72])house(x,z,8,7,[0xe9d8c2,0xd4e0df,0xe9c9b7,0xd5d9e8][Math.abs(x+z)%4]);
-function tree(x,z,s=1){let g=grp(x,z);let trunk=box(g,0,1.2,0,.45,2.4,.45,mat(0x765139));for(let i=0;i<3;i++){let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15,1),mat([0x4b8050,0x5d9157,0x6d9b5d][i]));crown.position.set((i%2?-.25:.2),2.5+i*.65,0);crown.scale.setScalar(s*(1-i*.12));crown.castShadow=true;g.add(crown)}}
+function tree(x,z,s=1){let g=grp(x,z);box(g,0,1.2,0,.45,2.4,.45,mat(0x765139));for(let i=0;i<3;i++){let width=2.25-i*.34,height=1.05;box(g,(i%2?-.12:.12),2.45+i*.72,0,width*s,height*s,width*s,mat([0x4b8050,0x5d9157,0x6d9b5d][i]));}}
 for(let i=-5;i<=5;i++){tree(i*16,-9,.9);tree(i*16,9,.85);tree(-9,i*16,.85);tree(9,i*16,.85)}
 function shop(x,z,c){let g=grp(x,z);box(g,0,2.5,0,12,5,9,mat(c));box(g,0,5.1,0,12.5,.25,9.5,M.trim);box(g,0,1.7,4.6,3.1,3.3,.15,M.glass);for(let a of [-4,4])box(g,a,2.2,4.62,2.8,2.3,.14,M.glass);box(g,0,4.15,4.7,7,.55,.2,M.trim)}
 shop(-25,-59,0xd2b48c);shop(0,-59,0xb6cbd7);shop(25,-59,0xc6a6a0);
@@ -74,6 +74,8 @@ function avatar(name,x,z,shirt,pants,hair,scale=1){
  // Character-specific small details
  if(name.includes('NOAH')) box(body,-.68,1.72,-.08,.12,.72,.42,mat(0x26394d));
  if(name.includes('JAY')) box(body,0,2.31,.31,.42,.09,.04,mat(0xe2d7b8));
+ // Keep every avatar on the same classic block-built scale; scale applies to all body parts.
+ g.scale.setScalar(scale);
  g.userData={name,body,arms,legs,baseY:body.position.y};return g
 }
 function nameTag(t,x,z){let c=document.createElement('canvas');c.width=512;c.height=100;let ctx=c.getContext('2d');ctx.fillStyle='#111d31dd';ctx.beginPath();ctx.roundRect(5,5,502,90,20);ctx.fill();ctx.font='bold 32px Arial';ctx.textAlign='center';ctx.fillStyle='white';ctx.fillText(t,256,63);let tx=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true}));sp.position.set(x,4.1,z);sp.scale.set(5,1,1);scene.add(sp)}
