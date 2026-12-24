@@ -28,7 +28,54 @@ function bench(x,z){let g=grp(x,z);box(g,0,.8,0,3,.22,.75,M.wood);for(let a of [
 bench(-13,-50);bench(13,-50);bench(-13,-31);bench(13,-31);
 // Classroom set with windows, desks and board
 let room=grp(0,-12);box(room,0,3,0,24,6,17,mat(0xe4dfd3));box(room,0,6.1,0,24,.25,17,M.trim);box(room,0,4,-8.5,10,2,.16,mat(0x294453));box(room,0,1.5,-8.25,3,3,.22,M.wood);for(let r=0;r<3;r++)for(let c=-2;c<=2;c++){let x=c*3.6,z=-3+r*4;box(room,x,1,z,2.3,.18,1.4,M.wood);box(room,x,1.8,z-.48,.16,1.5,.16,M.wood);box(room,x,1.8,z+.48,.16,1.5,.16,M.wood)}
-function avatar(name,x,z,shirt,pants,hair,scale=1){let g=grp(x,z),body=new THREE.Group();g.add(body);box(body,0,1.72,0,.95,1.05,.55,mat(shirt));let head=new THREE.Mesh(new THREE.SphereGeometry(.39,18,14),M.skin);head.position.y=2.55;head.castShadow=true;body.add(head);let cap=new THREE.Mesh(new THREE.SphereGeometry(.405,18,12,0,Math.PI*2,0,Math.PI*.54),mat(hair));cap.position.y=2.72;cap.castShadow=true;body.add(cap);box(body,-.15,2.57,.36,.08,.1,.04,M.dark);box(body,.15,2.57,.36,.08,.1,.04,M.dark);let arms=[],legs=[];for(let side of [-1,1]){let a=new THREE.Group();a.position.set(side*.58,2.08,0);body.add(a);box(a,0,-.42,0,.28,.88,.3,mat(shirt));arms.push(a);let l=new THREE.Group();l.position.set(side*.25,1.18,0);body.add(l);box(l,0,-.43,0,.34,.88,.38,mat(pants));box(l,0,-.9,.12,.38,.18,.6,M.shoe);legs.push(l)}g.userData={name,body,arms,legs};g.scale.setScalar(scale);return g}
+function avatar(name,x,z,shirt,pants,hair,scale=1){
+ let g=grp(x,z),body=new THREE.Group();g.add(body);
+ const shirtMat=mat(shirt),pantsMat=mat(pants),hairMat=mat(hair),skinMat=mat(0xe3b18e),shoeMat=mat(0x222832),detailMat=mat(0x18212d);
+ // Classic Roblox-inspired block proportions with cleaner layered silhouette
+ box(body,0,1.72,0,1.02,1.05,.58,shirtMat); // torso
+ box(body,0,2.29,0,.34,.22,.34,skinMat); // neck
+ box(body,0,2.82,0,.78,.82,.72,skinMat); // square head
+ // Hairline, crown and side locks vary slightly by character
+ box(body,0,3.25,-.015,.82,.22,.78,hairMat);
+ box(body,-.34,3.02,-.02,.16,.48,.72,hairMat);
+ box(body,.34,3.02,-.02,.16,.48,.72,hairMat);
+ box(body,0,3.04,.345,.78,.20,.12,hairMat);
+ if(name.includes('MIA')||name.includes('HARPER')){
+   box(body,.48,2.82,-.08,.18,.75,.58,hairMat);
+   box(body,-.48,2.82,-.08,.18,.75,.58,hairMat);
+   box(body,0,3.32,-.02,.84,.12,.8,hairMat);
+ } else if(name.includes('ETHAN')){
+   box(body,-.2,3.34,-.02,.38,.12,.72,hairMat);
+   box(body,.2,3.32,.08,.35,.1,.6,hairMat);
+ } else {
+   box(body,-.23,3.34,.02,.42,.13,.68,hairMat);
+   box(body,.19,3.3,.06,.35,.12,.62,hairMat);
+ }
+ // Face: eyebrows, eyes and subtle smile
+ for(let side of [-1,1]){
+   box(body,side*.17,2.88,.372,.13,.045,.035,detailMat);
+   box(body,side*.17,2.78,.38,.075,.085,.035,mat(0x202a36));
+ }
+ box(body,0,2.61,.377,.19,.035,.035,mat(0x925f55));
+ // Shirt collar and front detail
+ box(body,0,2.18,.302,.34,.18,.035,mat(0xe6e7e8));
+ box(body,0,1.72,.305,.08,.66,.025,mat(0xffffff,.7));
+ let arms=[],legs=[];
+ for(let side of [-1,1]){
+   let a=new THREE.Group();a.position.set(side*.62,2.08,0);body.add(a);
+   box(a,0,-.38,0,.32,.76,.34,shirtMat);
+   box(a,0,-.82,.015,.28,.18,.3,skinMat);
+   arms.push(a);
+   let l=new THREE.Group();l.position.set(side*.27,1.2,0);body.add(l);
+   box(l,0,-.36,0,.37,.72,.42,pantsMat);
+   box(l,0,-.77,.11,.42,.2,.62,shoeMat);
+   legs.push(l);
+ }
+ // Character-specific small details
+ if(name.includes('AIDEN')) box(body,-.68,1.72,-.08,.12,.72,.42,mat(0x26394d));
+ if(name.includes('JAY')) box(body,0,2.31,.31,.42,.09,.04,mat(0xe2d7b8));
+ g.userData={name,body,arms,legs,baseY:body.position.y};return g
+}
 const aiden=avatar('AIDEN CARTER',-3,28,0x315b89,0x26364c,0x342a25,1.05),mia=avatar('MIA BROOKS',-8,-44,0x8b526e,0x303b55,0x4b2e27),jay=avatar('JAY WILSON',7,-44,0x4f8b72,0x30394c,0x392f28),ethan=avatar('ETHAN COLE',13,-34,0x9b633f,0x29374c,0x211d1b),teacher=avatar('MS. HARPER',-2,-10,0x6d526f,0x252b39,0x4a3027),principal=avatar('PRINCIPAL ANDERSON',-20,-78,0x3e4c61,0x222a38,0x77706a,1.08);
 const people=[mia,jay,ethan,teacher,principal];function nameTag(t,x,z){let c=document.createElement('canvas');c.width=512;c.height=100;let ctx=c.getContext('2d');ctx.fillStyle='#111d31dd';ctx.beginPath();ctx.roundRect(5,5,502,90,20);ctx.fill();ctx.font='bold 32px Arial';ctx.textAlign='center';ctx.fillStyle='white';ctx.fillText(t,256,63);let tx=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true}));sp.position.set(x,4.1,z);sp.scale.set(5,1,1);scene.add(sp)}
 for(let p of [aiden,...people])nameTag(p.userData.name,p.position.x,p.position.z);
@@ -44,7 +91,8 @@ $('#begin').onclick=()=>{$('#start').style.display='none';started=true;beginScen
 $('#talk').onclick=interact;const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let joy={x:0,y:0},stick=$('#stick'),nub=$('#nub'),stickOn=false;function setJoy(e){let r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,len=Math.hypot(dx,dy),max=34;if(len>max){dx*=max/len;dy*=max/len}joy={x:dx/max,y:dy/max};nub.style.transform='translate('+dx+'px,'+dy+'px)'}stick.onpointerdown=e=>{stickOn=true;stick.setPointerCapture(e.pointerId);setJoy(e)};stick.onpointermove=e=>{if(stickOn)setJoy(e)};stick.onpointerup=stick.onpointercancel=()=>{stickOn=false;joy={x:0,y:0};nub.style.transform='translate(0,0)'};
 renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.32)drag={x:e.clientX,y:e.clientY,yaw:camYaw,pitch:camPitch}});renderer.domElement.addEventListener('pointermove',e=>{if(drag){camYaw=drag.yaw-(e.clientX-drag.x)*.005;camPitch=THREE.MathUtils.clamp(drag.pitch+(e.clientY-drag.y)*.003,.18,.8)}});addEventListener('pointerup',()=>drag=null);
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);elapsed+=dt;if(started){let f=(keys.w||keys.arrowup?-1:0)+(keys.s||keys.arrowdown?1:0)-joy.y,s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,v=new THREE.Vector3(s,0,f);if(v.length()>1)v.normalize();v.applyAxisAngle(new THREE.Vector3(0,1,0),camYaw);let moving=v.lengthSq()>.01&&!dialogOpen;if(moving){player.position.addScaledVector(v,dt*8);player.position.x=THREE.MathUtils.clamp(player.position.x,-90,90);player.position.z=THREE.MathUtils.clamp(player.position.z,-120,82);player.rotation.y=Math.atan2(v.x,v.z);player.userData.legs.forEach((l,i)=>l.rotation.x=Math.sin(elapsed*10+(i*Math.PI))*.55);player.userData.arms.forEach((a,i)=>a.rotation.x=-Math.sin(elapsed*10+(i*Math.PI))*.3)}else{player.userData.legs.forEach(l=>l.rotation.x*=.8);player.userData.arms.forEach(a=>a.rotation.x*=.8)}
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);elapsed+=dt;if(started){let f=(keys.w||keys.arrowup?-1:0)+(keys.s||keys.arrowdown?1:0)-joy.y,s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,v=new THREE.Vector3(s,0,f);if(v.length()>1)v.normalize();v.applyAxisAngle(new THREE.Vector3(0,1,0),camYaw);let moving=v.lengthSq()>.01&&!dialogOpen;if(moving){player.position.addScaledVector(v,dt*8);player.position.x=THREE.MathUtils.clamp(player.position.x,-90,90);player.position.z=THREE.MathUtils.clamp(player.position.z,-120,82);player.rotation.y=Math.atan2(v.x,v.z);player.userData.legs.forEach((l,i)=>l.rotation.x=Math.sin(elapsed*10+(i*Math.PI))*.55);player.userData.arms.forEach((a,i)=>a.rotation.x=-Math.sin(elapsed*10+(i*Math.PI))*.3)}else{player.userData.legs.forEach(l=>l.rotation.x*=.8);player.userData.arms.forEach((a,i)=>{a.rotation.x*=.8;a.rotation.z=Math.sin(elapsed*1.4+i)*.025});player.userData.body.position.y=Math.sin(elapsed*2.1)*.025}
+if(moving)player.userData.body.position.y=.035+Math.abs(Math.sin(elapsed*10))*.045;
 near=null;let best=7;for(let p of people){let d=player.position.distanceTo(p.position);if(d<best){best=d;near=p}}let valid=near&&((near===jay&&stage===1)||(near===mia&&(stage===2||stage===5))||(near===teacher&&stage===3)||(near===ethan&&stage===4)||(near===principal&&stage===6));prompt.style.display=valid&&!dialogOpen?'block':'none';if(valid)prompt.textContent='E — TALK TO '+near.userData.name;
 let look=new THREE.Vector3(player.position.x,1.6,player.position.z),offset=new THREE.Vector3(Math.sin(camYaw)*13,7+camPitch*4,Math.cos(camYaw)*13);camera.position.lerp(look.clone().add(offset),.09);camera.lookAt(look)}
 renderer.render(scene,camera)}
