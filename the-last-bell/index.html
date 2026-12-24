@@ -77,6 +77,9 @@ function avatar(name,x,z,shirt,pants,hair,scale=1){
  g.userData={name,body,arms,legs,mouth,baseY:body.position.y};return g
 }
 const aiden=avatar('AIDEN CARTER',-3,28,0x315b89,0x26364c,0x342a25,1.05),mia=avatar('MIA BROOKS',-8,-44,0x8b526e,0x303b55,0x4b2e27),jay=avatar('JAY WILSON',7,-44,0x4f8b72,0x30394c,0x392f28),ethan=avatar('ETHAN COLE',13,-34,0x9b633f,0x29374c,0x211d1b),teacher=avatar('MS. HARPER',-2,-10,0x6d526f,0x252b39,0x4a3027),principal=avatar('PRINCIPAL ANDERSON',-20,-78,0x3e4c61,0x222a38,0x77706a,1.08);
+// A small classroom chalk prop is attached to the teacher's existing hand for the writing action.
+const chalk=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.62,8),mat(0xf4e8c9));
+chalk.rotation.z=Math.PI/2;chalk.position.set(.08,-.78,.16);teacher.userData.arms[1].add(chalk);
 const people=[mia,jay,ethan,teacher,principal];const nameTags=new Map();function nameTag(t,x,z){let c=document.createElement('canvas');c.width=512;c.height=100;let ctx=c.getContext('2d');ctx.fillStyle='#111d31dd';ctx.beginPath();ctx.roundRect(5,5,502,90,20);ctx.fill();ctx.font='bold 32px Arial';ctx.textAlign='center';ctx.fillStyle='white';ctx.fillText(t,256,63);let tx=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true}));sp.position.set(x,4.1,z);sp.scale.set(5,1,1);scene.add(sp);nameTags.set(t,sp);return sp}
 for(let p of [aiden,...people])nameTag(p.userData.name,p.position.x,p.position.z);
 const player=aiden;player.position.set(-22,0,2);
