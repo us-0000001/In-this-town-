@@ -27,7 +27,7 @@ let main=grp(0,-78);box(main,0,8,0,44,16,18,mat(0xd8d5cc));box(main,0,16.2,0,45,
 function bench(x,z){let g=grp(x,z);box(g,0,.8,0,3,.22,.75,M.wood);for(let a of [-1,1])box(g,a*1.1,.38,0,.18,.75,.18,M.dark)}
 bench(-13,-50);bench(13,-50);bench(-13,-31);bench(13,-31);
 // Classroom set with windows, desks and board
-let room=grp(0,-12);box(room,0,3,0,24,6,17,mat(0xe4dfd3));box(room,0,6.1,0,24,.25,17,M.trim);box(room,0,4,-8.5,10,2,.16,mat(0x294453));box(room,0,1.5,-8.25,3,3,.22,M.wood);for(let r=0;r<3;r++)for(let c=-2;c<=2;c++){let x=c*3.6,z=-3+r*4;box(room,x,1,z,2.3,.18,1.4,M.wood);box(room,x,1.8,z-.48,.16,1.5,.16,M.wood);box(room,x,1.8,z+.48,.16,1.5,.16,M.wood)}
+let room=grp(0,-12);const roomWall=mat(0xe4dfd3);box(room,0,.12,0,24,.24,17,mat(0xb9aa91));box(room,0,3,-8.4,24,6,.25,roomWall);box(room,-11.9,3,0,.25,6,17,roomWall);box(room,11.9,3,0,.25,6,17,roomWall);box(room,-7.5,3,8.4,9,6,.25,roomWall);box(room,7.5,3,8.4,9,6,.25,roomWall);box(room,0,5.9,8.4,6,1.8,.25,roomWall);box(room,0,6.1,0,24,.25,17,M.trim);box(room,0,4,-8.5,10,2,.16,mat(0x294453));box(room,0,1.5,-8.25,3,3,.22,M.wood);for(let r=0;r<3;r++)for(let c=-2;c<=2;c++){let x=c*3.6,z=-3+r*4;box(room,x,1,z,2.3,.18,1.4,M.wood);box(room,x,1.8,z-.48,.16,1.5,.16,M.wood);box(room,x,1.8,z+.48,.16,1.5,.16,M.wood)}
 function avatar(name,x,z,shirt,pants,hair,scale=1){
  let g=grp(x,z),body=new THREE.Group();g.add(body);
  const shirtMat=mat(shirt),pantsMat=mat(pants),hairMat=mat(hair),skinMat=mat(0xe3b18e),shoeMat=mat(0x222832),detailMat=mat(0x18212d);
@@ -113,7 +113,7 @@ for(let i=0;i<18;i++){
  ambientNPCs.push({mesh:n,origin:new THREE.Vector3(x,0,z),phase:i*.73,radius:1.8+(i%3)*.7,speed:.25+(i%4)*.07});
 }
 function makeCar(x,z,color,axis=0,dir=1,speed=8){
- const g=new THREE.Group();scene.add(g);
+ const g=new THREE.Group();scene.add(g);if(axis===1)g.rotation.y=Math.PI/2;
  box(g,0,.65,0,3.5,1.05,1.8,mat(color,.45));
  box(g,-.15,1.35,0,1.9,.72,1.55,mat(0x9fc5d9,.25));
  for(const wx of [-1.05,1.05])for(const wz of [-.98,.98]){
